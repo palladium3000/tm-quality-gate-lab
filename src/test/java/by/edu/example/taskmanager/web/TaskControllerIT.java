@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -100,5 +101,15 @@ class TaskControllerIT {
         assertTrue(response.getBody().length >= 1);
         assertTrue(java.util.Arrays.stream(response.getBody())
                 .allMatch(task -> task.priority() == TaskPriority.HIGH));
+    }
+
+    @Test
+    void suppliedRequestIdIsReturnedInResponse() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-Request-Id", "lib-check-01");
+        ResponseEntity<String> response = restTemplate.exchange(
+                "/api/tasks", HttpMethod.GET, new HttpEntity<>(headers), String.class);
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals("lib-check-01", response.getHeaders().getFirst("X-Request-Id"));
     }
 }

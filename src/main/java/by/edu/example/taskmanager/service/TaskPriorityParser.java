@@ -1,18 +1,28 @@
 package by.edu.example.taskmanager.service;
 
+import by.edu.example.taskmanager.exception.InvalidTaskPriorityException;
 import by.edu.example.taskmanager.model.TaskPriority;
 import org.springframework.stereotype.Component;
 
-// НАМЕРЕННО ИСПОРЧЕННЫЙ УЧЕБНЫЙ ФРАГМЕНТ. Исправить по отчётам анализаторов.
+import java.util.Locale;
+
+/**
+ * Преобразует строку из query-параметра priority в {@link TaskPriority}.
+ * Пустой параметр означает "без фильтра", неизвестное значение - ошибка клиента (HTTP 400).
+ */
 @Component
 public class TaskPriorityParser {
+
     public TaskPriority parse(String rawValue) {
-        if (rawValue == null) return null;
-        try {
-            return TaskPriority.valueOf(rawValue.trim().toUpperCase());
-        } catch (IllegalArgumentException ex) {
-            // намеренно пустой catch: исходная причина теряется
+        if (rawValue == null || rawValue.isBlank()) {
+            return null; // фильтр по приоритету не задан
         }
-        return TaskPriority.NORMAL;
+        String normalized = rawValue.trim().toUpperCase(Locale.ROOT);
+        try {
+            return TaskPriority.valueOf(normalized);
+        } catch (IllegalArgumentException e) {
+            // не глотаем исключение: оборачиваем в доменное и передаём причину дальше
+            throw new InvalidTaskPriorityException(rawValue, e);
+        }
     }
 }

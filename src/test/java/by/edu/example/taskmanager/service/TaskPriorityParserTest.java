@@ -33,4 +33,15 @@ class TaskPriorityParserTest {
         assertEquals(IllegalArgumentException.class, exception.getCause().getClass());
         assertEquals("URGENT", exception.getSuppliedValue());
     }
+
+    @Test
+    void blankParameterMeansNoFilter() {
+        assertNull(parser.parse(""));
+        assertNull(parser.parse("   "));
+    }
+
+    @Test
+    void lowerCaseLowIsParsed() {
+        assertEquals(TaskPriority.LOW, parser.parse("low"));
+    }
 }
