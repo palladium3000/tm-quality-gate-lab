@@ -21,7 +21,6 @@ public class TaskPriorityParser {
         try {
             return TaskPriority.valueOf(normalized);
         } catch (IllegalArgumentException e) {
-            System.err.println("bad priority: " + rawValue); // TODO убрать, проверка CI
             // не глотаем исключение: оборачиваем в доменное и передаём причину дальше
             throw new InvalidTaskPriorityException(rawValue, e);
         }
